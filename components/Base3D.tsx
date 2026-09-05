@@ -1,7 +1,8 @@
 'use client'
 import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Billboard, useTexture, useGLTF, ContactShadows } from '@react-three/drei'
+import { OrbitControls, Billboard, useTexture, useGLTF, ContactShadows, SoftShadows, Environment, Lightformer, Sky } from '@react-three/drei'
+import { EffectComposer, Bloom, Vignette, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import {
   GRID, HQ_PAD, PRINT_SHOP_PAD,
@@ -144,26 +145,48 @@ export default function Base3D({ buildings, hqLevel, printShopPad }: {
       shadows
       dpr={[1, 2]}
       camera={{ position: [0, 13, 17], fov: 40 }}
-      gl={{ antialias: true }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
     >
-      <color attach="background" args={['#0b1310']} />
-      <fog attach="fog" args={['#0b1310', 26, 46]} />
-      <hemisphereLight args={['#dfe6ff', '#3a4a35', 0.7]} />
+      {/* atmosphere: a real procedural daytime sky + matched fog (no CDN) */}
+      <Sky sunPosition={[8, 6, 6]} turbidity={7} rayleigh={1.2} mieCoefficient={0.006} mieDirectionalG={0.85} />
+      <fog attach="fog" args={['#bcd0e6', 34, 62]} />
+
+      {/* sun + soft fill; PCSS soft shadows sell the ground contact */}
+      <SoftShadows size={26} samples={12} focus={0.9} />
+      <hemisphereLight args={['#eaf1ff', '#4a5a3a', 0.55]} />
       <directionalLight
-        position={[8, 16, 6]} intensity={1.35} castShadow
-        shadow-mapSize={[1024, 1024]}
+        position={[10, 18, 8]} intensity={2.1} color="#fff3df" castShadow
+        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
         shadow-camera-left={-16} shadow-camera-right={16}
         shadow-camera-top={16} shadow-camera-bottom={-16}
       />
+
       <Suspense fallback={null}>
+        {/* in-scene HDRI (built from light cards, no network) for real
+            reflections + soft image-based fill on every surface */}
+        <Environment resolution={256}>
+          <Lightformer intensity={2.4} position={[0, 6, -9]} scale={[12, 8, 1]} color="#fff6e8" />
+          <Lightformer intensity={1.1} position={[-8, 4, 2]} scale={[6, 6, 1]} color="#cfe0ff" />
+          <Lightformer intensity={1.1} position={[8, 4, 2]} scale={[6, 6, 1]} color="#ffe9cf" />
+          <Lightformer intensity={0.7} position={[0, -4, 4]} scale={[12, 6, 1]} color="#3a4a35" />
+        </Environment>
+
         <Ground />
         {placed.map(p => (
           GLB_TYPES.has(p.type)
             ? <BuildingGLB key={p.key} type={p.type} x={p.x} z={p.z} w={p.w} mirror={p.mirror} damaged={p.damaged} />
             : <BuildingSprite key={p.key} src={p.src} x={p.x} z={p.z} w={p.w} mirror={p.mirror} damaged={p.damaged} />
         ))}
-        <ContactShadows position={[0, 0.03, 0]} scale={GRID * CELL + 4} blur={2.4} opacity={0.4} far={12} />
+        <ContactShadows position={[0, 0.03, 0]} scale={GRID * CELL + 4} blur={2.6} opacity={0.5} far={12} />
       </Suspense>
+
+      {/* cinematic pass: bloom on highlights, edge AA, soft vignette */}
+      <EffectComposer multisampling={0}>
+        <Bloom intensity={0.55} luminanceThreshold={0.72} luminanceSmoothing={0.9} mipmapBlur radius={0.6} />
+        <SMAA />
+        <Vignette eskil={false} offset={0.28} darkness={0.62} />
+      </EffectComposer>
+
       <OrbitControls
         target={[0, 1.2, 0]}
         minDistance={8} maxDistance={30}
