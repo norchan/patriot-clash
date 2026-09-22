@@ -30,15 +30,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!owner) return { title: 'PoliticsGo' }
   const title = `⚔️ ${owner.username} challenges YOU to a fight!`
   const description = `Think you can take ${owner.username} in the ring? One tap and you're in a live PoliticsGo street fight — no account needed.`
-  // same big battle-map card as the homepage (Michael) — personalized headline
+  // same battle card as the homepage (Michael) — personalized headline, and a
+  // street-fight image is exactly right for a fight challenge
   return {
     title,
     description,
     openGraph: {
       title, description,
-      images: [{ url: '/og.jpg?v=2', width: 2400, height: 1260, alt: 'The PoliticsGo national battle map' }],
+      images: [{ url: '/og.jpg?v=3', width: 1200, height: 630, alt: 'PoliticsGo — a street brawl between party fighters' }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: ['/og.jpg?v=2'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/og.jpg?v=3'] },
   }
 }
 
