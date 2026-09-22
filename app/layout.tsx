@@ -11,22 +11,23 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://politicsgo.app'),
   title: 'PoliticsGo',
   description: 'Pick a party. Battle the other side in the streets, capture your town hall, and put your town on the battle map.',
-  // Link-preview card (Twitter/X, iMessage, Discord…): the live national
-  // battle map — without these tags a share is just a bare URL (Michael)
+  // Link-preview card (Twitter/X, iMessage, Discord…): a real battle — the
+  // Trump bobblehead throwing down — reads far better than the map (Michael
+  // 2026-09-21). Without these tags a share is just a bare URL.
   openGraph: {
-    title: 'PoliticsGo — the battle for America\'s town halls',
-    description: 'Every dot is a real town hall held by Democrats or Republicans. Pick a side, walk your town, and take it.',
+    title: 'PoliticsGo — pick a side and fight for your town',
+    description: 'Catch and battle the other party in the streets, capture your town hall, and put your town on the map.',
     url: '/',
     siteName: 'PoliticsGo',
     type: 'website',
-    // ?v busts Twitter's card cache when the capture is re-shot (og_shot.mjs)
-    images: [{ url: '/og.jpg?v=2', width: 2400, height: 1260, alt: 'The PoliticsGo national battle map' }],
+    // ?v busts the card cache when the image is swapped
+    images: [{ url: '/og.jpg?v=3', width: 1200, height: 630, alt: 'PoliticsGo — a street brawl between party fighters' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PoliticsGo — the battle for America\'s town halls',
-    description: 'Every dot is a real town hall held by Democrats or Republicans. Pick a side, walk your town, and take it.',
-    images: ['/og.jpg?v=2'],
+    title: 'PoliticsGo — pick a side and fight for your town',
+    description: 'Catch and battle the other party in the streets, capture your town hall, and put your town on the map.',
+    images: ['/og.jpg?v=3'],
   },
   manifest: '/manifest.json',
   appleWebApp: {
