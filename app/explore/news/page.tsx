@@ -1,16 +1,23 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import ExploreFooter from '@/components/ExploreFooter'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbLd, canonical } from '@/lib/seo'
 import { POSTS } from './posts'
 
 export const metadata: Metadata = {
-  title: 'PoliticsGo News & Updates',
+  title: 'News & Updates',
   description: 'Official development news and update notes for PoliticsGo — new characters, features, and events.',
-  alternates: { canonical: 'https://politicsgo.app/explore/news' },
+  alternates: { canonical: canonical('/explore/news') },
 }
 
 export default function NewsIndex() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: 'News', path: '/explore/news' },
+      ])} />
       <div className="max-w-3xl mx-auto px-5 py-10">
         <nav className="text-sm text-gray-500 mb-6">
           <Link href="/explore" className="hover:text-white">← Explore</Link>
@@ -27,13 +34,8 @@ export default function NewsIndex() {
             </Link>
           ))}
         </div>
-        <footer className="mt-12 text-center text-gray-600 text-xs space-x-3">
-          <Link href="/explore/guide" className="hover:text-gray-400">How to Play</Link>
-          <Link href="/explore/characters" className="hover:text-gray-400">Characters</Link>
-          <Link href="/privacy" className="hover:text-gray-400">Privacy</Link>
-          <Link href="/terms" className="hover:text-gray-400">Terms</Link>
-        </footer>
       </div>
+      <ExploreFooter />
     </div>
   )
 }

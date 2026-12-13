@@ -1,0 +1,26 @@
+# PoliticsGo
+
+> PoliticsGo is a free, location-based political satire game. Players pick Democrat or Republican, walk to earn Fighting Points, battle and capture original satirical characters, and fight for control of real town halls across the United States. It runs on Android (Google Play) and in any phone browser (iPhone users add it to the home screen). Both parties are satirized equally; all characters are original caricatures, not real people. Players must be adults (see the FAQ for the age requirement).
+
+Operator: PoliticsGo L.L.C., Saint Peter, Minnesota, USA. Contact: info@politicsgo.net
+Play: https://politicsgo.app/
+Google Play: https://play.google.com/store/apps/details?id=app.politicsgo.twa
+
+## Learn the game
+- [How to play](https://politicsgo.app/explore/guide): the six steps from picking a party to Arena fights
+- [FAQ](https://politicsgo.app/explore/faq): Fighting Points, capturing, town hall sieges, privacy, age, platforms
+- [Characters](https://politicsgo.app/explore/characters): the full satirical roster with stats and rarity
+- [National scoreboard](https://politicsgo.app/explore/scoreboard): which party holds more town halls right now
+- [Battle map](https://politicsgo.app/battlemap): live map of 2,000+ town halls
+- [About](https://politicsgo.app/explore/about)
+- [News](https://politicsgo.app/explore/news)
+
+## Answer pages
+- [A location-based political game](https://politicsgo.app/explore/location-based-political-game)
+- [Political games for Android](https://politicsgo.app/explore/political-games-for-android)
+- [A political satire game](https://politicsgo.app/explore/political-satire-game)
+- [Play on iPhone](https://politicsgo.app/explore/play-on-iphone)
+
+## Policies
+- [Privacy](https://politicsgo.app/privacy)
+- [Terms](https://politicsgo.app/terms)

@@ -10,12 +10,17 @@ const LINKS: { href: string; label: string; auth?: boolean }[] = [
   { href: '/boards', label: '📰 Boards' },
   { href: '/p', label: '☰ All psubs' },
   { href: '/battlemap', label: '🗺️ Full-screen map' },
+  { href: '/explore', label: '🏛️ Explore' },
   { href: '/explore/scoreboard', label: '📊 State scoreboard' },
   { href: '/explore/leaderboards', label: '🏆 Leaderboards' },
   { href: '/explore/characters', label: '🎭 Characters' },
   { href: '/explore/guide', label: '📖 How to play' },
   { href: '/explore/news', label: '🗞️ News' },
   { href: '/explore/faq', label: '❓ FAQ' },
+  { href: '/explore/location-based-political-game', label: '📍 Location-based game' },
+  { href: '/explore/political-games-for-android', label: '🤖 Android political games' },
+  { href: '/explore/political-satire-game', label: '🎭 Political satire' },
+  { href: '/explore/play-on-iphone', label: '📱 Play on iPhone' },
 ]
 
 export default function HomeMenu({ signedIn }: { signedIn: boolean }) {

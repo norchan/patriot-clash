@@ -2,6 +2,8 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createSupabaseAdminClient } from '@/lib/supabase-server'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbLd, canonical } from '@/lib/seo'
 
 // PUBLIC, no-login, server-rendered page for a single town hall. One crawlable
 // content page per hall (city name + live town-square posts) — strong for both
@@ -47,7 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   return {
     title,
     description: desc,
-    alternates: { canonical: `https://politicsgo.app/explore/${city}` },
+    alternates: { canonical: canonical(`/explore/${city}`) },
     openGraph: { title, description: desc },
   }
 }
@@ -91,6 +93,10 @@ export default async function CityHallPage({ params }: { params: Promise<{ city:
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: `${hall.city_name}, ${hall.state}`, path: `/explore/${city}` },
+      ])} />
       <header className="border-b border-gray-800">
         <div className="max-w-4xl mx-auto px-5 py-4 flex items-center justify-between">
           <Link href="/explore" className="flex items-center gap-2">
@@ -169,7 +175,7 @@ export default async function CityHallPage({ params }: { params: Promise<{ city:
         {/* CTA */}
         <section className="py-10 border-t border-gray-800 text-center">
           <h2 className="text-2xl font-black">Fight for {hall.city_name}.</h2>
-          <p className="text-gray-400 mt-2">Free to play. Nothing to download — it runs in your browser.</p>
+          <p className="text-gray-400 mt-2">Free to play in your browser, or install the Android app from Google Play.</p>
           <Link href="/sign-up" className="inline-block mt-5 font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl px-6 py-3">
             Play PoliticsGo free
           </Link>

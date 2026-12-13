@@ -1,12 +1,15 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { republicanEnemies, democratEnemies } from '@/config/enemies'
+import ExploreFooter from '@/components/ExploreFooter'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbLd, canonical } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: 'PoliticsGo Characters — the full satirical roster',
+  title: 'Characters — the full satirical roster',
   description:
     'Every capturable character in PoliticsGo: stats, moves, rarity, and lore for the full Republican and Democrat satirical rosters.',
-  alternates: { canonical: 'https://politicsgo.app/explore/characters' },
+  alternates: { canonical: canonical('/explore/characters') },
 }
 
 const TIER_COLOR: Record<string, string> = { common: '#9ca3af', rare: '#60a5fa', legendary: '#fbbf24' }
@@ -18,6 +21,10 @@ export default function CharactersIndex() {
   ]
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: 'Characters', path: '/explore/characters' },
+      ])} />
       <div className="max-w-4xl mx-auto px-5 py-10">
         <nav className="text-sm text-gray-500 mb-6">
           <Link href="/explore" className="hover:text-white">← Explore</Link>
@@ -46,13 +53,8 @@ export default function CharactersIndex() {
             </div>
           </section>
         ))}
-        <footer className="mt-12 text-center text-gray-600 text-xs space-x-3">
-          <Link href="/explore" className="hover:text-gray-400">Explore</Link>
-          <Link href="/explore/guide" className="hover:text-gray-400">How to Play</Link>
-          <Link href="/privacy" className="hover:text-gray-400">Privacy</Link>
-          <Link href="/terms" className="hover:text-gray-400">Terms</Link>
-        </footer>
       </div>
+      <ExploreFooter />
     </div>
   )
 }
