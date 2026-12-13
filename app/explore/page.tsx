@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { createSupabaseAdminClient } from '@/lib/supabase-server'
+import { createSupabaseAdminClient, hasSupabaseEnv } from '@/lib/supabase-server'
 import ExploreFooter from '@/components/ExploreFooter'
 import GooglePlayBadge from '@/components/GooglePlayBadge'
 import JsonLd from '@/components/JsonLd'
@@ -30,14 +30,20 @@ function timeAgo(iso: string): string {
 }
 
 export default async function ExplorePage() {
-  const admin = createSupabaseAdminClient()
+  let gyms: { id: string; city_name: string; state: string; holder_party: string | null; population: number | null }[] = []
+  let rawPosts: { content: string | null; link_title: string | null; link_domain: string | null; gym_id: string; created_at: string }[] = []
 
-  const [{ data: gyms }, { data: rawPosts }] = await Promise.all([
-    admin.from('gyms').select('id, city_name, state, holder_party, population')
-      .order('population', { ascending: false }).limit(150),
-    admin.from('hall_posts').select('content, link_title, link_domain, gym_id, created_at')
-      .eq('hidden', false).order('created_at', { ascending: false }).limit(80),
-  ])
+  if (hasSupabaseEnv()) {
+    const admin = createSupabaseAdminClient()
+    const [{ data: g }, { data: p }] = await Promise.all([
+      admin.from('gyms').select('id, city_name, state, holder_party, population')
+        .order('population', { ascending: false }).limit(150),
+      admin.from('hall_posts').select('content, link_title, link_domain, gym_id, created_at')
+        .eq('hidden', false).order('created_at', { ascending: false }).limit(80),
+    ])
+    gyms = (g ?? []) as typeof gyms
+    rawPosts = (p ?? []) as typeof rawPosts
+  }
 
   const gymById = Object.fromEntries((gyms ?? []).map(g => [g.id, g]))
   const posts = (rawPosts ?? [])

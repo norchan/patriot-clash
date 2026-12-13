@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { createSupabaseAdminClient } from '@/lib/supabase-server'
+import { createSupabaseAdminClient, hasSupabaseEnv } from '@/lib/supabase-server'
 
 // PUBLIC leaderboards: every arcade game + the PvP Arena. Revalidates 5 min.
 export const revalidate = 300
@@ -22,23 +22,30 @@ const GAMES: { id: string; label: string; emoji: string; unit: (v: number) => st
 const MEDALS = ['🥇', '🥈', '🥉']
 
 export default async function LeaderboardsPage() {
-  const admin = createSupabaseAdminClient()
+  let boards: { id: string; label: string; emoji: string; unit: (v: number) => string; rows: any[] }[] =
+    GAMES.map(g => ({ ...g, rows: [] }))
+  let today: any[] = []
+  let alltime: any[] = []
 
-  const boards = await Promise.all(GAMES.map(async g => {
-    const { data } = await admin
-      .from('arcade_bests')
-      .select('profile_id, best_score, profiles(username, party)')
-      .eq('game', g.id)
-      .order('best_score', { ascending: false })
-      .limit(10)
-    return { ...g, rows: data ?? [] }
-  }))
-
-  const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0)
-  const [{ data: today }, { data: alltime }] = await Promise.all([
-    admin.rpc('arena_rankings', { p_since: dayStart.toISOString(), p_limit: 10 }),
-    admin.rpc('arena_rankings', { p_since: null, p_limit: 10 }),
-  ])
+  if (hasSupabaseEnv()) {
+    const admin = createSupabaseAdminClient()
+    boards = await Promise.all(GAMES.map(async g => {
+      const { data } = await admin
+        .from('arcade_bests')
+        .select('profile_id, best_score, profiles(username, party)')
+        .eq('game', g.id)
+        .order('best_score', { ascending: false })
+        .limit(10)
+      return { ...g, rows: data ?? [] }
+    }))
+    const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0)
+    const ranked = await Promise.all([
+      admin.rpc('arena_rankings', { p_since: dayStart.toISOString(), p_limit: 10 }),
+      admin.rpc('arena_rankings', { p_since: null, p_limit: 10 }),
+    ])
+    today = ranked[0].data ?? []
+    alltime = ranked[1].data ?? []
+  }
 
   const Row = ({ i, name, party, value }: { i: number; name: string; party?: string | null; value: string }) => (
     <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-900 last:border-0">
