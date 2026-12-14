@@ -1,16 +1,29 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import ExploreFooter from '@/components/ExploreFooter'
+import GooglePlayBadge from '@/components/GooglePlayBadge'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbLd, canonical, webPageLd } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: 'About PoliticsGo — who we are and why we made this',
+  title: 'About — who we are and why we made this',
   description:
     'PoliticsGo is an independent political-satire walking game from PoliticsGo L.L.C. in Saint Peter, Minnesota. Our story, our satire policy, and how to reach us.',
-  alternates: { canonical: 'https://politicsgo.app/explore/about' },
+  alternates: { canonical: canonical('/explore/about') },
 }
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: 'About', path: '/explore/about' },
+      ])} />
+      <JsonLd data={webPageLd({
+        path: '/explore/about',
+        name: 'About PoliticsGo',
+        description: 'PoliticsGo is an independent political-satire walking game from PoliticsGo L.L.C. in Saint Peter, Minnesota.',
+      })} />
       <div className="max-w-3xl mx-auto px-5 py-10">
         <nav className="text-sm text-gray-500 mb-6">
           <Link href="/explore" className="hover:text-white">← Explore</Link>
@@ -45,8 +58,9 @@ export default function AboutPage() {
             have no place here, and reporting tools are one tap away on every post.
           </p>
           <p>
-            PoliticsGo runs on the web at politicsgo.app, installs to your home screen on
-            iPhone and Android, and is on its way to the app stores.
+            PoliticsGo runs on the web at politicsgo.app. Android players can install it from
+            Google Play. On iPhone, open the site in Safari and choose Share, then Add to Home
+            Screen, and it runs full screen like an app.
           </p>
         </div>
 
@@ -63,15 +77,12 @@ export default function AboutPage() {
             style={{ background: 'linear-gradient(135deg, #7c3aed, #6d28d9)' }}>
             Play PoliticsGo free
           </Link>
+          <div className="mt-3 flex justify-center">
+            <GooglePlayBadge />
+          </div>
         </div>
-        <footer className="mt-10 text-center text-gray-600 text-xs space-x-3">
-          <Link href="/explore/guide" className="hover:text-gray-400">How to Play</Link>
-          <Link href="/explore/faq" className="hover:text-gray-400">FAQ</Link>
-          <Link href="/explore/scoreboard" className="hover:text-gray-400">Scoreboard</Link>
-          <Link href="/privacy" className="hover:text-gray-400">Privacy</Link>
-          <Link href="/terms" className="hover:text-gray-400">Terms</Link>
-        </footer>
       </div>
+      <ExploreFooter />
     </div>
   )
 }

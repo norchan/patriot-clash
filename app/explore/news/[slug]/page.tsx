@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import JsonLd from '@/components/JsonLd'
+import { articleLd, breadcrumbLd, canonical } from '@/lib/seo'
 import { POSTS, getPost } from '../posts'
 
 export function generateStaticParams() {
@@ -12,9 +14,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = getPost(slug)
   if (!post) return {}
   return {
-    title: `${post.title} — PoliticsGo News`,
+    title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `https://politicsgo.app/explore/news/${post.slug}` },
+    alternates: { canonical: canonical(`/explore/news/${post.slug}`) },
   }
 }
 
@@ -25,6 +27,18 @@ export default async function NewsPost({ params }: { params: Promise<{ slug: str
   const more = POSTS.filter(p => p.slug !== post.slug).slice(0, 3)
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: 'News', path: '/explore/news' },
+        { name: post.title, path: `/explore/news/${post.slug}` },
+      ])} />
+      <JsonLd data={articleLd({
+        path: `/explore/news/${post.slug}`,
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: post.date,
+        dateModified: post.date,
+      })} />
       <div className="max-w-3xl mx-auto px-5 py-10">
         <nav className="text-sm text-gray-500 mb-6">
           <Link href="/explore/news" className="hover:text-white">← All news</Link>

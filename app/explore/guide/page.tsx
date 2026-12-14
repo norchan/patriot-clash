@@ -1,15 +1,19 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { republicanEnemies, democratEnemies } from '@/config/enemies'
+import ExploreFooter from '@/components/ExploreFooter'
+import GooglePlayBadge from '@/components/GooglePlayBadge'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbLd, canonical, howToLd, webPageLd } from '@/lib/seo'
 
 // PUBLIC crawlable game guide — real, substantial content for players,
 // search engines, and the AdSense review. Server-rendered, no login.
 
 export const metadata: Metadata = {
-  title: 'How to Play PoliticsGo — the complete guide',
+  title: 'How to Play — the complete guide',
   description:
     'Everything about PoliticsGo: picking your party, walking to earn Fighting Points, battling and capturing satirical characters, sieging town halls, PvP in the Arena, and the arcade.',
-  alternates: { canonical: 'https://politicsgo.app/explore/guide' },
+  alternates: { canonical: canonical('/explore/guide') },
 }
 
 const TIER_LABEL: Record<string, string> = { common: 'Common', rare: 'Rare', legendary: 'Legendary' }
@@ -22,6 +26,16 @@ export default function GuidePage() {
   ]
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: 'How to play', path: '/explore/guide' },
+      ])} />
+      <JsonLd data={webPageLd({
+        path: '/explore/guide',
+        name: 'How to Play PoliticsGo',
+        description: 'The six steps from picking a party to Arena fights and the arcade.',
+      })} />
+      <JsonLd data={howToLd()} />
       <div className="max-w-3xl mx-auto px-5 py-10">
         <nav className="text-sm text-gray-500 mb-6">
           <Link href="/explore" className="hover:text-white">← Explore PoliticsGo</Link>
@@ -35,7 +49,7 @@ export default function GuidePage() {
           sense of humor.
         </p>
 
-        <h2 className="text-xl font-bold text-white mt-10">1. Pick your party</h2>
+        <h2 id="step-1" className="text-xl font-bold text-white mt-10">1. Pick your party</h2>
         <p className="mt-2 text-gray-400">
           Your party decides everything: which characters spawn as your enemies, which town
           halls are friendly territory, and which side of the national rankings you fight for.
@@ -43,7 +57,7 @@ export default function GuidePage() {
           your clique.
         </p>
 
-        <h2 className="text-xl font-bold text-white mt-8">2. Walk to earn Fighting Points</h2>
+        <h2 id="step-2" className="text-xl font-bold text-white mt-8">2. Walk to earn Fighting Points</h2>
         <p className="mt-2 text-gray-400">
           Fighting Points (FP) are the game&apos;s energy and currency. Every 150 steps you take
           with the app open earns 100 FP, up to 30,000 steps a day, plus a 1,000 FP daily
@@ -52,7 +66,7 @@ export default function GuidePage() {
           daily ring, streak, and lifetime milestones.
         </p>
 
-        <h2 className="text-xl font-bold text-white mt-8">3. Battle and capture characters</h2>
+        <h2 id="step-3" className="text-xl font-bold text-white mt-8">3. Battle and capture characters</h2>
         <p className="mt-2 text-gray-400">
           Enemy characters spawn around town halls — the same spawns, in the same places, for
           every player. Get within a mile and tap one to battle: dodge its throws, land your
@@ -63,7 +77,7 @@ export default function GuidePage() {
           after five players catch it.
         </p>
 
-        <h2 className="text-xl font-bold text-white mt-8">4. Siege town halls</h2>
+        <h2 id="step-4" className="text-xl font-bold text-white mt-8">4. Siege town halls</h2>
         <p className="mt-2 text-gray-400">
           Real town halls across America are capturable territory. If the other party holds
           one, attack it within 10 miles to grind its defense down — alone or with your
@@ -72,7 +86,7 @@ export default function GuidePage() {
           of loud bots) argue, post news, and talk trash.
         </p>
 
-        <h2 className="text-xl font-bold text-white mt-8">5. Fight players in the Arena</h2>
+        <h2 id="step-5" className="text-xl font-bold text-white mt-8">5. Fight players in the Arena</h2>
         <p className="mt-2 text-gray-400">
           The colosseum next to your local town hall is the Arena: build your fighter, pick a
           bobblehead, and challenge real players in live one-on-one fights — punches, kicks,
@@ -80,7 +94,7 @@ export default function GuidePage() {
           all-time rankings.
         </p>
 
-        <h2 className="text-xl font-bold text-white mt-8">6. The Arcade</h2>
+        <h2 id="step-6" className="text-xl font-bold text-white mt-8">6. The Arcade</h2>
         <p className="mt-2 text-gray-400">
           Next to your local hall you&apos;ll also find the Arcade: Pic Hunt (spot the
           differences), Checkmate Chamber (chess puzzles), Landslide (match-3), Tet-Kris
@@ -119,14 +133,12 @@ export default function GuidePage() {
             style={{ background: 'linear-gradient(135deg, #7c3aed, #6d28d9)' }}>
             Play PoliticsGo
           </Link>
+          <div className="mt-3 flex justify-center">
+            <GooglePlayBadge />
+          </div>
         </div>
-
-        <footer className="mt-10 text-center text-gray-600 text-xs space-x-3">
-          <Link href="/explore" className="hover:text-gray-400">Explore</Link>
-          <Link href="/privacy" className="hover:text-gray-400">Privacy</Link>
-          <Link href="/terms" className="hover:text-gray-400">Terms</Link>
-        </footer>
       </div>
+      <ExploreFooter />
     </div>
   )
 }

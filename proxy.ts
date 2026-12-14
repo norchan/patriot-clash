@@ -26,6 +26,7 @@ const isPublicRoute = createRouteMatcher([
   '/ads.txt', // AdSense ads.txt (must return 200, not a redirect)
   '/robots.txt',
   '/sitemap.xml',
+  '/llms.txt', // plain-text AI/crawler summary — must not fall through to the app HTML
   '/api/public(.*)', // guest preview world data (anonymized)
   '/api/avatar(.*)', // generated meme-card avatar images (no auth needed)
   '/api/webhooks/clerk',

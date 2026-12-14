@@ -1,6 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { createSupabaseAdminClient } from '@/lib/supabase-server'
+import { createSupabaseAdminClient, hasSupabaseEnv } from '@/lib/supabase-server'
+import ExploreFooter from '@/components/ExploreFooter'
+import GooglePlayBadge from '@/components/GooglePlayBadge'
+import JsonLd from '@/components/JsonLd'
+import { ANSWER_PAGES, breadcrumbLd, canonical, webPageLd } from '@/lib/seo'
 
 // PUBLIC, no-login, server-rendered content page. Gives search engines and
 // the AdSense reviewer real, crawlable content (town halls, live town-square
@@ -12,10 +16,10 @@ function slugify(city: string, state: string): string {
 }
 
 export const metadata: Metadata = {
-  title: 'Explore PoliticsGo — town halls & town squares across America',
+  title: 'Explore — town halls & town squares across America',
   description:
     'PoliticsGo is a location-based game where you pick a party, walk your real neighborhood, capture town halls, and debate in local town squares. Browse town halls and the latest local conversations across the country.',
-  alternates: { canonical: 'https://politicsgo.app/explore' },
+  alternates: { canonical: canonical('/explore') },
 }
 
 function timeAgo(iso: string): string {
@@ -26,14 +30,20 @@ function timeAgo(iso: string): string {
 }
 
 export default async function ExplorePage() {
-  const admin = createSupabaseAdminClient()
+  let gyms: { id: string; city_name: string; state: string; holder_party: string | null; population: number | null }[] = []
+  let rawPosts: { content: string | null; link_title: string | null; link_domain: string | null; gym_id: string; created_at: string }[] = []
 
-  const [{ data: gyms }, { data: rawPosts }] = await Promise.all([
-    admin.from('gyms').select('id, city_name, state, holder_party, population')
-      .order('population', { ascending: false }).limit(150),
-    admin.from('hall_posts').select('content, link_title, link_domain, gym_id, created_at')
-      .eq('hidden', false).order('created_at', { ascending: false }).limit(80),
-  ])
+  if (hasSupabaseEnv()) {
+    const admin = createSupabaseAdminClient()
+    const [{ data: g }, { data: p }] = await Promise.all([
+      admin.from('gyms').select('id, city_name, state, holder_party, population')
+        .order('population', { ascending: false }).limit(150),
+      admin.from('hall_posts').select('content, link_title, link_domain, gym_id, created_at')
+        .eq('hidden', false).order('created_at', { ascending: false }).limit(80),
+    ])
+    gyms = (g ?? []) as typeof gyms
+    rawPosts = (p ?? []) as typeof rawPosts
+  }
 
   const gymById = Object.fromEntries((gyms ?? []).map(g => [g.id, g]))
   const posts = (rawPosts ?? [])
@@ -51,6 +61,12 @@ export default async function ExplorePage() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
+      <JsonLd data={breadcrumbLd([{ name: 'Explore', path: '/explore' }])} />
+      <JsonLd data={webPageLd({
+        path: '/explore',
+        name: 'Explore PoliticsGo',
+        description: 'Town halls, town squares, how to play, characters, and the national scoreboard.',
+      })} />
       {/* Header */}
       <header className="border-b border-gray-800">
         <div className="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
@@ -81,6 +97,7 @@ export default async function ExplorePage() {
             { href: '/explore/guide', emoji: '📖', title: 'How to Play', sub: 'The complete guide' },
             { href: '/explore/news', emoji: '🗞️', title: 'News', sub: 'Updates from the devs' },
             { href: '/explore/faq', emoji: '❓', title: 'FAQ & About', sub: 'Answers + who we are' },
+            { href: '/explore/about', emoji: '🏛️', title: 'About', sub: 'Who makes the game' },
           ].map(c => (
             <Link key={c.href} href={c.href}
               className="bg-gray-900 border border-gray-800 rounded-2xl p-4 hover:border-purple-700 transition">
@@ -98,13 +115,26 @@ export default async function ExplorePage() {
           headlines, hometown events, and hot takes, and argue it out with upvotes and replies.
           Walking earns Fighting Points (FP) you spend on battles, captures, and the arcade.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href="/sign-up" className="font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl px-5 py-3">
             Start playing — it's free
           </Link>
           <Link href="/welcome" className="font-bold text-gray-200 bg-gray-800 hover:bg-gray-700 rounded-xl px-5 py-3">
             See the live map
           </Link>
+          <GooglePlayBadge />
+        </div>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-5 py-8 border-t border-gray-800">
+        <h2 className="text-xl font-black mb-4">Answers</h2>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {ANSWER_PAGES.map(p => (
+            <Link key={p.href} href={p.href}
+              className="bg-gray-900 border border-gray-800 rounded-2xl p-4 hover:border-purple-700 transition">
+              <div className="font-bold text-white text-sm">{p.label}</div>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -171,24 +201,16 @@ export default async function ExplorePage() {
       {/* CTA / footer */}
       <section className="max-w-5xl mx-auto px-5 py-12 border-t border-gray-800 text-center">
         <h2 className="text-2xl font-black">Your hometown hall is waiting.</h2>
-        <p className="text-gray-400 mt-2">Free to play. Nothing to download — it runs right in your browser.</p>
+        <p className="text-gray-400 mt-2">Free to play in your browser, or install the Android app from Google Play.</p>
         <Link href="/sign-up" className="inline-block mt-5 font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl px-6 py-3">
           Play PoliticsGo free
         </Link>
+        <div className="mt-3 flex justify-center">
+          <GooglePlayBadge />
+        </div>
       </section>
 
-      <footer className="border-t border-gray-800">
-        <div className="max-w-5xl mx-auto px-5 py-6 text-sm text-gray-500 flex flex-wrap gap-x-6 gap-y-2 justify-between">
-          <span>© {new Date().getFullYear()} PoliticsGo</span>
-          <div className="flex gap-5">
-            <Link href="/explore" className="hover:text-gray-300">Explore</Link>
-            <Link href="/welcome" className="hover:text-gray-300">Live map</Link>
-            <Link href="/privacy" className="hover:text-gray-300">Privacy</Link>
-            <Link href="/terms" className="hover:text-gray-300">Terms</Link>
-            <Link href="/sign-up" className="hover:text-gray-300">Sign up</Link>
-          </div>
-        </div>
-      </footer>
+      <ExploreFooter />
     </div>
   )
 }

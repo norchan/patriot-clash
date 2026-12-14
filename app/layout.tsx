@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { ClerkProvider } from '@clerk/nextjs'
 import { Inter } from 'next/font/google'
+import JsonLd from '@/components/JsonLd'
+import { DEFAULT_TITLE, META_DESCRIPTION, SITE_ORIGIN, orgGraph } from '@/lib/seo'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -8,9 +10,12 @@ const inter = Inter({ subsets: ['latin'] })
 // verification works without extra env setup; env can override.
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://politicsgo.app'),
-  title: 'PoliticsGo',
-  description: 'Pick a party. Battle the other side in the streets, capture your town hall, and put your town on the battle map.',
+  metadataBase: new URL(SITE_ORIGIN),
+  title: {
+    default: DEFAULT_TITLE,
+    template: '%s | PoliticsGo',
+  },
+  description: META_DESCRIPTION,
   // Link-preview card (Twitter/X, iMessage, Discord…): a real battle — the
   // Trump bobblehead throwing down — reads far better than the map (Michael
   // 2026-09-21). Without these tags a share is just a bare URL.
@@ -69,6 +74,7 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <body className={inter.className}>
+          <JsonLd data={orgGraph()} />
           {children}
           {/* AdSense shelved (Michael 2026-08-10) — no ads served, script
               removed so the Play review sees a clean, ad-free app. Re-add the

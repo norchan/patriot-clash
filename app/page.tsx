@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { createSupabaseAdminClient } from '@/lib/supabase-server'
@@ -6,6 +7,15 @@ import { fetchHalls } from '@/lib/halls'
 import BattleMap from '@/components/BattleMap'
 import HomeMenu from '@/components/HomeMenu'
 import HomeAvatarMenu from '@/components/HomeAvatarMenu'
+import AboutPoliticsGo from '@/components/AboutPoliticsGo'
+import GooglePlayBadge from '@/components/GooglePlayBadge'
+import { META_DESCRIPTION, canonical } from '@/lib/seo'
+
+export const metadata: Metadata = {
+  title: { absolute: 'PoliticsGo — free political satire walking game (Android and iPhone)' },
+  description: META_DESCRIPTION,
+  alternates: { canonical: canonical('/') },
+}
 
 // THE HOMEPAGE — the live national Battle Map, free for everyone.
 // Under the map: JOIN THE FIGHT (location chooser → into the game) and the
@@ -70,11 +80,17 @@ export default async function HomePage() {
       {/* single column: the map + Join the Fight + icon dock */}
       <main className="max-w-2xl mx-auto px-4 py-5 min-w-0">
         {/* stats moved INTO the map's zoom stack (top button) — Michael */}
-        <h1 className="mb-2 text-xl sm:text-2xl font-black text-white text-center">Battle Map</h1>
+        <h1 className="mb-2 text-base sm:text-xl font-black text-white text-center leading-tight">
+          PoliticsGo: walk your town, battle the other party, capture the town hall
+        </h1>
         {/* map fills the screen downward — the button + icon dock ride just
             above the bottom (where the ad bar will eventually live) */}
         <BattleMap halls={halls} height="max(46vh, calc(100dvh - 350px))" signedIn={!!profile} homeGymId={profile?.home_gym_id ?? null}
           homeCenter={profile?.gyms ? { lat: profile.gyms.latitude, lng: profile.gyms.longitude } : null} />
+        <div className="mt-3 flex justify-center">
+          <GooglePlayBadge />
+        </div>
+        <AboutPoliticsGo />
       </main>
     </div>
   )

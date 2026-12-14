@@ -5,6 +5,7 @@ import { useUser } from '@clerk/nextjs'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { republicanEnemies, democratEnemies } from '@/config/enemies'
+import { PLAY_STORE_URL } from '@/lib/seo'
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!
 
@@ -170,7 +171,9 @@ export default function WelcomePage() {
       {/* top bar */}
       <div className="absolute top-0 left-0 right-0 z-20 px-4 pt-4 flex items-center justify-between pointer-events-none">
         <div className="bg-black/80 backdrop-blur rounded-xl px-3 py-2 pointer-events-auto">
-          <span className="text-white font-black text-sm">🏛️ PoliticsGo</span>
+          <h1 className="text-white font-black text-sm leading-tight max-w-[14rem]">
+            PoliticsGo: walk your town, battle the other party, capture the town hall
+          </h1>
         </div>
         <button onClick={() => router.push('/sign-in')}
           className="bg-black/80 backdrop-blur rounded-xl px-4 py-2 text-white text-sm font-bold pointer-events-auto hover:bg-black/90 transition mr-11">
@@ -180,7 +183,7 @@ export default function WelcomePage() {
 
       {/* bottom CTA */}
       <div className="absolute bottom-6 left-4 right-4 z-20">
-        <div className={`bg-gray-900/95 backdrop-blur rounded-2xl border border-gray-700 p-4 shadow-2xl transition-transform ${ctaPulse ? 'scale-95' : ''}`}>
+        <div className={`bg-gray-900/95 backdrop-blur rounded-2xl border border-gray-700 p-4 shadow-2xl transition-transform overflow-y-auto max-h-[48vh] ${ctaPulse ? 'scale-95' : ''}`}>
           <p className="text-white font-bold text-sm text-center">This battle is live. Pick a side.</p>
           <p className="text-gray-400 text-xs text-center mt-1">
             Capture town halls · battle rivals · walk to earn Fighting Points
@@ -190,9 +193,48 @@ export default function WelcomePage() {
             style={{ background: 'linear-gradient(90deg, #2563eb, #7c3aed, #dc2626)' }}>
             ⚔️ JOIN THE FIGHT — FREE
           </button>
-          <a href="/explore" className="block text-center text-gray-400 hover:text-white text-xs mt-2.5 underline">
+          <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer"
+            className="block text-center mt-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt="Get it on Google Play"
+              src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+              width={155}
+              height={60}
+              className="h-12 w-auto mx-auto"
+            />
+          </a>
+          <a href="/explore" className="block text-center text-gray-400 hover:text-white text-xs mt-1.5 underline">
             Explore town halls & town squares →
           </a>
+          <details className="mt-3 rounded-xl border border-gray-700 bg-black/40 px-3 py-2">
+            <summary className="cursor-pointer text-xs font-bold text-white">About PoliticsGo</summary>
+            <div className="mt-2 text-xs text-gray-300 leading-relaxed space-y-2">
+              <p>
+                PoliticsGo is a free, location-based political satire game. You pick a side,
+                Democrat or Republican, then walk your real neighborhood to earn Fighting Points,
+                battle over-the-top caricatures of the other party, capture them for your
+                collection, and fight for control of real town halls. Every character is an
+                original caricature, not a real person, and both parties get the same treatment.
+              </p>
+              <p>
+                Install the Android app from Google Play, or open politicsgo.app in your phone&apos;s
+                browser. On iPhone, open the site in Safari and choose Share, then Add to Home
+                Screen, and it runs full screen like an app.
+              </p>
+              <p>
+                <a href="/explore/guide" className="text-purple-300 underline">How to play</a>
+                {' · '}
+                <a href="/explore/faq" className="text-purple-300 underline">FAQ</a>
+                {' · '}
+                <a href="/explore/characters" className="text-purple-300 underline">Characters</a>
+                {' · '}
+                <a href="/explore/scoreboard" className="text-purple-300 underline">National scoreboard</a>
+                {' · '}
+                <a href="/explore/about" className="text-purple-300 underline">About</a>
+              </p>
+            </div>
+          </details>
         </div>
       </div>
     </div>

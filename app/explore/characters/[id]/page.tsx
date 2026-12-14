@@ -4,6 +4,8 @@ import type { Metadata } from 'next'
 import { republicanEnemies, democratEnemies, getEnemyById } from '@/config/enemies'
 import { LORE, CAPTURE_NOTES } from '../lore'
 import GpkCard from '@/components/GpkCard'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbLd, canonical } from '@/lib/seo'
 
 const ALL_ENEMIES = [...republicanEnemies, ...democratEnemies]
 
@@ -19,9 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const e = getEnemyById(id)
   if (!e) return {}
   return {
-    title: `${e.name} — PoliticsGo character guide`,
+    title: `${e.name} — character guide`,
     description: `${e.name} (${e.tier} ${e.party} character): stats, moves, capture difficulty, and lore. ${e.description}`,
-    alternates: { canonical: `https://politicsgo.app/explore/characters/${e.id}` },
+    alternates: { canonical: canonical(`/explore/characters/${e.id}`) },
   }
 }
 
@@ -36,6 +38,11 @@ export default async function CharacterPage({ params }: { params: Promise<{ id: 
   const others = roster.filter(x => x.id !== e.id).slice(0, 4)
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
+      <JsonLd data={breadcrumbLd([
+        { name: 'Explore', path: '/explore' },
+        { name: 'Characters', path: '/explore/characters' },
+        { name: e.name, path: `/explore/characters/${e.id}` },
+      ])} />
       <div className="max-w-3xl mx-auto px-5 py-10">
         <nav className="text-sm text-gray-500 mb-6">
           <Link href="/explore/characters" className="hover:text-white">← All characters</Link>
