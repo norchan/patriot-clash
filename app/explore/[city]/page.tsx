@@ -43,11 +43,12 @@ async function findHall(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const { city } = await params
   const hall = await findHall(city)
-  if (!hall) return { title: 'Town hall — PoliticsGo' }
-  const title = `${hall.city_name}, ${hall.state} town hall — PoliticsGo`
-  const desc = `See the ${hall.city_name}, ${hall.state} town square on PoliticsGo: local headlines, hometown events, and the political battle for the ${hall.city_name} town hall. Free to play.`
+  // `absolute` skips the root "%s | PoliticsGo" template so the brand is not doubled.
+  if (!hall) return { title: { absolute: 'Town Hall – PoliticsGo Town Square' } }
+  const title = `${hall.city_name}, ${hall.state} Town Hall – PoliticsGo Town Square`
+  const desc = `See the ${hall.city_name}, ${hall.state} Town Hall on PoliticsGo. Open the Town Square for local headlines and hometown events — then play at this hall.`
   return {
-    title,
+    title: { absolute: title },
     description: desc,
     alternates: { canonical: canonical(`/explore/${city}`) },
     openGraph: { title, description: desc },

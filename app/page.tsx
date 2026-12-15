@@ -83,6 +83,11 @@ export default async function HomePage() {
         <h1 className="mb-2 text-base sm:text-xl font-black text-white text-center leading-tight">
           PoliticsGo: walk your town, battle the other party, capture the town hall
         </h1>
+        <p className="mb-3 text-center text-sm">
+          <Link href="/explore" className="font-bold text-purple-300 hover:text-purple-200 underline">
+            Explore town halls & town squares
+          </Link>
+        </p>
         {/* map fills the screen downward — the button + icon dock ride just
             above the bottom (where the ad bar will eventually live) */}
         <BattleMap halls={halls} height="max(46vh, calc(100dvh - 350px))" signedIn={!!profile} homeGymId={profile?.home_gym_id ?? null}
