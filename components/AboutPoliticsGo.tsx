@@ -21,6 +21,8 @@ export default function AboutPoliticsGo({ variant = 'section' }: { variant?: 'se
       </p>
       <p className="mt-3 text-gray-400 text-sm">
         Start here:{' '}
+        <Link href="/explore" className="text-purple-300 hover:text-purple-200">Town halls</Link>
+        {' · '}
         <Link href="/explore/guide" className="text-purple-300 hover:text-purple-200">How to play</Link>
         {' · '}
         <Link href="/explore/faq" className="text-purple-300 hover:text-purple-200">FAQ</Link>
