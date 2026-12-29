@@ -11,6 +11,8 @@ import {
   orgGraph,
   utcMonday,
 } from '@/lib/seo'
+import robots from '@/app/robots'
+import { exploreCitySlug, hallForExploreSlug } from '@/lib/explore-city'
 
 describe('JSON-LD builders', () => {
   it('FAQPage names and answers match the visible FAQS array exactly', () => {
@@ -67,5 +69,36 @@ describe('sitemap inputs', () => {
     const b = utcMonday(new Date('2026-12-16T01:00:00Z'))
     expect(a.toISOString().slice(0, 10)).toBe(b.toISOString().slice(0, 10))
     expect(a.toISOString().slice(0, 10)).toBe('2026-12-14')
+  })
+})
+
+describe('robots.txt', () => {
+  it('allows /battlemap while still disallowing /battle', () => {
+    const { rules } = robots()
+    const r = Array.isArray(rules) ? rules[0] : rules
+    expect(r.allow).toEqual(expect.arrayContaining(['/battlemap']))
+    expect(r.disallow).toEqual(expect.arrayContaining(['/battle']))
+    expect(r.disallow).not.toEqual(expect.arrayContaining(['/battlemap']))
+  })
+})
+
+describe('explore city slugs', () => {
+  it('strips apostrophes and leading okina so sitemap slugs resolve', () => {
+    expect(exploreCitySlug("'Ewa Gentry-West Loch", 'HI')).toBe('ewa-gentry-west-loch-hi')
+    expect(exploreCitySlug("Lee's Summit", 'MO')).toBe('lee-s-summit-mo')
+    expect(exploreCitySlug('St. Peter', 'MN')).toBe('st-peter-mn')
+    expect(exploreCitySlug('Arden-Arcade', 'CA')).toBe('arden-arcade-ca')
+  })
+
+  it('matches halls by slug rather than reconstructed city text', () => {
+    const halls = [
+      { city_name: "'Ewa Gentry-West Loch", state: 'HI' },
+      { city_name: "Lee's Summit", state: 'MO' },
+      { city_name: 'Honolulu', state: 'HI' },
+    ]
+    expect(hallForExploreSlug('ewa-gentry-west-loch-hi', halls)?.city_name).toBe("'Ewa Gentry-West Loch")
+    expect(hallForExploreSlug('lee-s-summit-mo', halls)?.city_name).toBe("Lee's Summit")
+    expect(hallForExploreSlug('honolulu-hi', halls)?.city_name).toBe('Honolulu')
+    expect(hallForExploreSlug('missing-hi', halls)).toBeUndefined()
   })
 })

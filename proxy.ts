@@ -35,6 +35,15 @@ const isPublicRoute = createRouteMatcher([
 ])
 
 export default clerkMiddleware(async (auth, request) => {
+  const host = request.headers.get('host')?.split(':')[0]?.toLowerCase()
+  if (host === 'www.politicsgo.app') {
+    const dest = new URL(request.url)
+    dest.protocol = 'https:'
+    dest.hostname = 'politicsgo.app'
+    dest.port = ''
+    return NextResponse.redirect(dest, 301)
+  }
+
   if (isPublicRoute(request)) return
 
   // Signed-out visitors hitting a game page get sent to the public homepage

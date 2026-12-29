@@ -5,15 +5,12 @@ import ExploreFooter from '@/components/ExploreFooter'
 import GooglePlayBadge from '@/components/GooglePlayBadge'
 import JsonLd from '@/components/JsonLd'
 import { ANSWER_PAGES, breadcrumbLd, canonical, webPageLd } from '@/lib/seo'
+import { exploreCitySlug } from '@/lib/explore-city'
 
 // PUBLIC, no-login, server-rendered content page. Gives search engines and
 // the AdSense reviewer real, crawlable content (town halls, live town-square
 // posts) instead of only the login wall. Revalidates every 5 minutes.
 export const revalidate = 300
-
-function slugify(city: string, state: string): string {
-  return `${city}-${state}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-}
 
 export const metadata: Metadata = {
   title: 'Explore — town halls & town squares across America',
@@ -184,7 +181,7 @@ export default async function ExplorePage() {
           </p>
           <div className="flex flex-wrap gap-2">
             {halls.map(g => (
-              <Link key={g.id} href={`/explore/${slugify(g.city_name, g.state)}`}
+              <Link key={g.id} href={`/explore/${exploreCitySlug(g.city_name, g.state)}`}
                 className="text-sm rounded-full border border-gray-800 bg-gray-900 px-3 py-1.5 text-gray-300 hover:bg-gray-800 hover:text-white transition">
                 🏛️ {g.city_name}, {g.state}
                 {g.holder_party && (
