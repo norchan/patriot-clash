@@ -5,6 +5,7 @@ import ReplyBox from '@/components/ReplyBox'
 import PostActions from '@/components/PostActions'
 import PsubNav from '@/components/PsubNav'
 import { videoEmbed } from '@/lib/video-embed'
+import { canonical } from '@/lib/seo'
 
 // PUBLIC POST PAGE — one post opened X-style: big text, media, link preview,
 // stats, then the reply thread. Anyone can read; replying takes an account.
@@ -37,13 +38,30 @@ export async function generateMetadata({ params }: { params: Promise<{ postId: s
   const { postId } = await params
   const admin = createSupabaseAdminClient()
   const { data: p } = await admin.from('hall_posts')
-    .select('content, link_title, image_url').eq('id', postId).maybeSingle()
-  const text = (p?.content ?? p?.link_title ?? 'A post').slice(0, 120)
+    .select('content, link_title, image_url, hidden').eq('id', postId).maybeSingle()
+  const path = `/p/post/${postId}`
+  if (!p || p.hidden) {
+    return {
+      title: { absolute: 'Post — PoliticsGo' },
+      robots: { index: false, follow: true },
+      alternates: { canonical: canonical(path) },
+    }
+  }
+  const text = (p.content ?? p.link_title ?? 'A post').replace(/\s+/g, ' ').trim()
+  const title = text ? `${text.slice(0, 70)}${text.length > 70 ? '…' : ''}` : 'A post from the PoliticsGo boards'
+  const description = text
+    ? text.slice(0, 160)
+    : 'A post from the PoliticsGo boards.'
   return {
-    title: `${text} — PoliticsGo`,
-    description: 'A post from the PoliticsGo boards.',
-    // the first still becomes the share card — these URLs get tweeted
-    openGraph: p?.image_url ? { images: [p.image_url] } : undefined,
+    title: { absolute: `${title} — PoliticsGo` },
+    description,
+    alternates: { canonical: canonical(path) },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      ...(p.image_url ? { images: [p.image_url] } : {}),
+    },
   }
 }
 

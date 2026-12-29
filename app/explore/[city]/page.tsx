@@ -4,47 +4,18 @@ import { notFound } from 'next/navigation'
 import { createSupabaseAdminClient } from '@/lib/supabase-server'
 import JsonLd from '@/components/JsonLd'
 import { breadcrumbLd, canonical } from '@/lib/seo'
+import { exploreCitySlug, findHallByExploreSlug } from '@/lib/explore-city'
 
 // PUBLIC, no-login, server-rendered page for a single town hall. One crawlable
 // content page per hall (city name + live town-square posts) — strong for both
 // AdSense review and organic search. Revalidates every 10 minutes.
 export const revalidate = 600
 
-// slug helpers: "St. Peter" + "MN"  <->  "st-peter-mn"
-function slugify(city: string, state: string): string {
-  return `${city}-${state}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-}
-
-async function findHall(slug: string) {
-  const admin = createSupabaseAdminClient()
-  // The slug ends with the 2-letter state; the rest is the city.
-  const m = /^(.*)-([a-z]{2})$/.exec(slug)
-  if (!m) return null
-  const state = m[2].toUpperCase()
-  const cityGuess = m[1].replace(/-/g, ' ')
-  const { data } = await admin
-    .from('gyms')
-    .select('id, city_name, state, county, population, holder_party')
-    .eq('state', state)
-    .ilike('city_name', cityGuess)
-    .limit(1)
-    .maybeSingle()
-  if (data) return data
-  // Fallback: match by rebuilding the slug (handles punctuation like "St.")
-  const { data: rows } = await admin
-    .from('gyms')
-    .select('id, city_name, state, county, population, holder_party')
-    .eq('state', state)
-    .ilike('city_name', `${cityGuess.split(' ')[0]}%`)
-    .limit(25)
-  return (rows ?? []).find(r => slugify(r.city_name, r.state) === slug) ?? null
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const { city } = await params
-  const hall = await findHall(city)
+  const hall = await findHallByExploreSlug(city)
   // `absolute` skips the root "%s | PoliticsGo" template so the brand is not doubled.
-  if (!hall) return { title: { absolute: 'Town Hall – PoliticsGo Town Square' } }
+  if (!hall) return { title: { absolute: 'Town Hall – PoliticsGo Town Square' }, robots: { index: false, follow: true } }
   const title = `${hall.city_name}, ${hall.state} Town Hall – PoliticsGo Town Square`
   const desc = `See the ${hall.city_name}, ${hall.state} Town Hall on PoliticsGo. Open the Town Square for local headlines and hometown events — then play at this hall.`
   return {
@@ -64,7 +35,7 @@ function timeAgo(iso: string): string {
 
 export default async function CityHallPage({ params }: { params: Promise<{ city: string }> }) {
   const { city } = await params
-  const hall = await findHall(city)
+  const hall = await findHallByExploreSlug(city)
   if (!hall) notFound()
 
   const admin = createSupabaseAdminClient()
@@ -164,7 +135,7 @@ export default async function CityHallPage({ params }: { params: Promise<{ city:
             <h2 className="text-lg font-black mb-3">More town halls in {hall.state}</h2>
             <div className="flex flex-wrap gap-2">
               {nearby.map(n => (
-                <Link key={`${n.city_name}-${n.state}`} href={`/explore/${slugify(n.city_name, n.state)}`}
+                <Link key={`${n.city_name}-${n.state}`} href={`/explore/${exploreCitySlug(n.city_name, n.state)}`}
                   className="text-sm rounded-full border border-gray-800 bg-gray-900 px-3 py-1.5 text-gray-300 hover:bg-gray-800">
                   🏛️ {n.city_name}, {n.state}
                 </Link>

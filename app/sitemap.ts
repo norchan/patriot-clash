@@ -10,10 +10,7 @@ import {
   TERMS_LAST_EDITED,
   utcMonday,
 } from '@/lib/seo'
-
-function slugify(city: string, state: string): string {
-  return `${city}-${state}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-}
+import { exploreCitySlug } from '@/lib/explore-city'
 
 function loc(path: string, lastModified: Date): MetadataRoute.Sitemap[number] {
   return { url: path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`, lastModified }
@@ -80,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const seen = new Set<string>()
     for (const h of halls) {
       if (!h.city_name) continue
-      const slug = slugify(h.city_name, h.state)
+      const slug = exploreCitySlug(h.city_name, h.state)
       if (seen.has(slug)) continue
       seen.add(slug)
       const lastModified = h.updated_at ? new Date(h.updated_at) : weekly

@@ -1,11 +1,26 @@
+import type { Metadata } from 'next'
 import { auth } from '@clerk/nextjs/server'
 import { createSupabaseAdminClient } from '@/lib/supabase-server'
 import BoardsDeck from '@/components/BoardsDeck'
 import ScrollTopButton from '@/components/ScrollTopButton'
+import { canonical } from '@/lib/seo'
 
 // /boards — the boards deck full-page. Mobile: the deck alone (game ☰ rides
 // below the tab strip). Desktop rails (menu left / profile right) come from
 // the game layout's DesktopRails like every other page — one geometry.
+// Canonicalize to the public p/all board so Google does not treat this as a
+// homepage duplicate.
+
+export const metadata: Metadata = {
+  title: { absolute: 'Boards — PoliticsGo' },
+  description: 'Live posts on the PoliticsGo boards — what America is arguing about right now.',
+  alternates: { canonical: canonical('/p/all') },
+  openGraph: {
+    url: '/p/all',
+    title: 'Boards — PoliticsGo',
+    description: 'Live posts on the PoliticsGo boards — what America is arguing about right now.',
+  },
+}
 
 export default async function BoardsPage() {
   const { userId } = await auth()
